@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rekomendasi Outfit – StyleQuiz.ai</title>
+    <meta name="description" content="Lihat semua pilihan outfit yang dipersonalisasi berdasarkan gaya dan aktivitasmu.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="result-page">
+    <div class="container fade-in">
+
+        <!-- Title bar -->
+        <div class="result-title-bar">
+            <div class="left">
+                <h2>Outfit terpilih untuk gaya</h2>
+                <div class="category-pill">
+                    <span id="cat-icon">👕</span>
+                    <span id="category-display">...</span>
+                </div>
+            </div>
+            <div class="quiz-summary-mini" id="quiz-summary-mini">
+                <!-- Diisi JS -->
+            </div>
+        </div>
+
+        <!-- Judul section -->
+        <p class="section-label">🎨 Semua Pilihan Outfit Untukmu</p>
+
+        <!-- Grid kartu outfit -->
+        <div class="outfits-grid" id="outfits-grid">
+            <!-- Diisi JS -->
+        </div>
+
+        <!-- Tombol aksi -->
+        <div class="btn-row">
+            <button class="btn-primary"   onclick="window.location.href='index.html'">🔄 Coba Quiz Lagi</button>
+            <button class="btn-secondary" onclick="window.location.href='index.html'">← Kembali</button>
+        </div>
+
+    </div>
+
+    <script>
+    /* ────────────────────────────────────────────
+       DATABASE — 3 outfit per kategori, masing-masing dengan gambar
+    ──────────────────────────────────────────── */
+    const outfitDatabase = {
+        'Casual': {
+            icon: '☕',
+            accentColor: '#2563eb',
+            items: [
+                {
+                    image:  'c1.png',
+                    emoji:  '👕',
+                    name:   'Oversized T-Shirt & Cargo Pants',
+                    desc:   'Nyaman seharian untuk hangout. Cargo memberi kesan trendi namun tetap santai.',
+                    tag:    'Paling Santai'
+                },
+                {
+                    image:  'c2.png',
+                    emoji:  '👔',
+                    name:   'Flannel Shirt & Ripped Denim',
+                    desc:   'Tampilan layered klasik yang cocok untuk segala kesempatan kasual.',
+                    tag:    'Klasik Abis'
+                },
+                {
+                    image:  'c3.png',
+                    emoji:  '🧥',
+                    name:   'Hoodie & Jogger Pants',
+                    desc:   'Super nyaman, ideal untuk hari mendung atau sekadar nongkrong santai.',
+                    tag:    'Super Comfy'
+                }
+            ]
+        },
+        'Formal': {
+            icon: '💼',
+            accentColor: '#7c3aed',
+            items: [
+                {
+                    image:  'f1.png',
+                    emoji:  '🧥',
+                    name:   'Slim Fit Blazer & Chinos',
+                    desc:   'Tampilan rapi dan modern, sempurna untuk rapat atau presentasi penting.',
+                    tag:    'Pilihan Utama'
+                },
+                {
+                    image:  'f2.png',
+                    emoji:  '👔',
+                    name:   'White Dress Shirt & Tie',
+                    desc:   'Standar profesional yang selalu memberikan kesan terpercaya dan berwibawa.',
+                    tag:    'Super Formal'
+                },
+                {
+                    image:  'f3.png',
+                    emoji:  '🎨',
+                    name:   'Batik Modern & Celana Bahan',
+                    desc:   'Formal berbalut sentuhan budaya lokal yang elegan dan memukau.',
+                    tag:    'Budaya Lokal'
+                }
+            ]
+        },
+        'Sporty': {
+            icon: '⚡',
+            accentColor: '#d97706',
+            items: [
+                {
+                    image:  's1.png',
+                    emoji:  '👟',
+                    name:   'Tracksuit & Running Shoes',
+                    desc:   'Siap bergerak aktif! Perpaduan sempurna antara fungsi dan penampilan.',
+                    tag:    'Most Active'
+                },
+                {
+                    image:  's2.png',
+                    emoji:  '🏃',
+                    name:   'Dry-Fit Tee & Jogger',
+                    desc:   'Material breathable menjagamu tetap kering meski seharian beraktivitas.',
+                    tag:    'Breathable'
+                },
+                {
+                    image:  's3.png',
+                    emoji:  '🧢',
+                    name:   'Jersey & Snapback Cap',
+                    desc:   'Tampilan atletis penuh percaya diri, cocok untuk gym maupun street style.',
+                    tag:    'Street Style'
+                }
+            ]
+        },
+        'Elegant': {
+            icon: '👑',
+            accentColor: '#db2777',
+            items: [
+                {
+                    image:  'e1.png',
+                    emoji:  '👗',
+                    name:   'Black Dress / Tuxedo',
+                    desc:   'Jadilah pusat perhatian di acara malam. Klasik, mewah, dan tak lekang waktu.',
+                    tag:    'Show Stopper'
+                },
+                {
+                    image:  'e2.png',
+                    emoji:  '✨',
+                    name:   'Silk Blouse & Wide-Leg Culottes',
+                    desc:   'Mewah namun minimalis — pilihan tepat untuk dinner atau acara formal.',
+                    tag:    'Luxury Minimal'
+                },
+                {
+                    image:  'e3.png',
+                    emoji:  '👞',
+                    name:   'Velvet Suit & Loafers',
+                    desc:   'Eksklusif, berkelas, dan memancarkan aura percaya diri di setiap langkah.',
+                    tag:    'Full Eksklusif'
+                }
+            ]
+        }
+    };
+
+    /* ────────────────────────────────────────────
+       LABEL RINGKASAN
+    ──────────────────────────────────────────── */
+    const labelMap = {
+        activity: '📅 Rencana',
+        weather:  '🌤️ Cuaca',
+        vibe:     '💬 Kesan'
+    };
+
+    /* ────────────────────────────────────────────
+       RENDER
+    ──────────────────────────────────────────── */
+    const category  = localStorage.getItem('selectedCategory');
+    const rawAnswers = localStorage.getItem('quizAnswers');
+
+    if (category && outfitDatabase[category]) {
+        const data = outfitDatabase[category];
+
+        // Title bar
+        document.getElementById('cat-icon').textContent      = data.icon;
+        document.getElementById('category-display').textContent = category;
+
+        // Ringkasan quiz
+        if (rawAnswers) {
+            const answers = JSON.parse(rawAnswers);
+            const mini    = document.getElementById('quiz-summary-mini');
+            Object.entries(answers).forEach(([key, val]) => {
+                const span = document.createElement('span');
+                span.innerHTML = `${labelMap[key] || key}: <strong>${val.label}</strong>`;
+                mini.appendChild(span);
+            });
+        }
+
+        // Render kartu outfit
+        const grid = document.getElementById('outfits-grid');
+        data.items.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'outfit-card slide-up';
+            card.id        = `outfit-card-${idx}`;
+            card.style.animationDelay = (idx * 0.1) + 's';
+            card.innerHTML = `
+                <div class="card-img-wrap">
+                    <img src="${item.image}" alt="${item.name}" loading="lazy"
+                         onerror="this.style.display='none'">
+                    <span class="card-num">Pilihan ${idx + 1}</span>
+                </div>
+                <div class="card-body">
+                    <span class="card-emoji">${item.emoji}</span>
+                    <h3>${item.name}</h3>
+                    <p>${item.desc}</p>
+                    <div class="card-tag">✦ ${item.tag}</div>
+                </div>
+            `;
+            // Klik untuk highlight pilihan
+            card.onclick = () => {
+                document.querySelectorAll('.outfit-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+            };
+            grid.appendChild(card);
+        });
+
+        // Auto-highlight kartu pertama (random)
+        const randomIdx = Math.floor(Math.random() * data.items.length);
+        setTimeout(() => {
+            document.getElementById(`outfit-card-${randomIdx}`)?.classList.add('selected');
+        }, 600);
+
+    } else {
+        window.location.href = 'index.html';
+    }
+    </script>
+</body>
+</html>

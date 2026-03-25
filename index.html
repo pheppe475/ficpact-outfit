@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleQuiz.ai – Temukan Outfitmu</title>
+    <meta name="description"
+        content="Jawab 3 pertanyaan singkat dan temukan rekomendasi outfit terbaik sesuai gaya dan aktivitasmu hari ini.">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="quiz-page">
+    <div class="container fade-in">
+
+        <!-- Header -->
+        <header>
+            <h1 class="logo">StyleQuiz<span>.ai</span></h1>
+            <p class="tagline">Jawab 3 pertanyaan, temukan outfit sempurnamu ✨</p>
+        </header>
+
+        <!-- Progress bar -->
+        <div class="progress-wrap" style="margin-top: 1.75rem;">
+            <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <p class="progress-label" id="progress-label">Pertanyaan 0 / 3</p>
+
+        <!-- Quiz area -->
+        <div id="quiz-container">
+            <h2 id="question-text"></h2>
+            <div class="options-grid" id="options-grid"></div>
+        </div>
+
+    </div>
+
+    <script>
+        /* ────────────────────────────────────────────
+           DATA QUIZ — 3 Pertanyaan Relevan
+        ──────────────────────────────────────────── */
+        const quizData = [
+            {
+                question: "🗓️ Apa rencana utamamu hari ini?",
+                key: "activity",
+                options: [
+                    { text: "Santai di Kafe / Hangout", icon: "☕", value: "hangout" },
+                    { text: "Rapat / Kuliah / Presentasi", icon: "💼", value: "formal" },
+                    { text: "Olahraga / Outdoor", icon: "🏃", value: "sport" },
+                    { text: "Acara Spesial / Pesta", icon: "🎉", value: "party" }
+                ]
+            },
+            {
+                question: "🌤️ Bagaimana cuaca di tempatmu sekarang?",
+                key: "weather",
+                options: [
+                    { text: "Cerah & Terik", icon: "☀️", value: "hot" },
+                    { text: "Mendung / Sejuk", icon: "🌥️", value: "cool" },
+                    { text: "Hujan / Dingin", icon: "🌧️", value: "rainy" },
+                    { text: "Normal / Tidak Menentu", icon: "🌈", value: "normal" }
+                ]
+            },
+            {
+                question: "💬 Kesan apa yang ingin kamu tonjolkan hari ini?",
+                key: "vibe",
+                options: [
+                    { text: "Kasual & Santai", icon: "😎", value: "casual" },
+                    { text: "Profesional & Percaya Diri", icon: "🎯", value: "pro" },
+                    { text: "Sporty & Dinamis", icon: "⚡", value: "sporty" },
+                    { text: "Elegan & Berkelas", icon: "👑", value: "elegant" }
+                ]
+            }
+        ];
+
+        /* ────────────────────────────────────────────
+           LOGIKA KATEGORI
+        ──────────────────────────────────────────── */
+        function resolveCategory(answers) {
+            const actMap = { hangout: 'Casual', formal: 'Formal', sport: 'Sporty', party: 'Elegant' };
+            const vibeMap = { casual: 'Casual', pro: 'Formal', sporty: 'Sporty', elegant: 'Elegant' };
+            const a = actMap[answers.activity] || 'Casual';
+            const v = vibeMap[answers.vibe] || 'Casual';
+            return v === a ? v : v; // vibe lebih dominan
+        }
+
+        /* ────────────────────────────────────────────
+           STATE
+        ──────────────────────────────────────────── */
+        let currentQ = 0;
+        const userAnswers = {};
+
+        /* ────────────────────────────────────────────
+           RENDER PERTANYAAN
+        ──────────────────────────────────────────── */
+        function renderQuestion() {
+            const q = quizData[currentQ];
+            const total = quizData.length;
+            const pct = Math.round((currentQ / total) * 100);
+
+            document.getElementById('progress-fill').style.width = pct + '%';
+            document.getElementById('progress-label').textContent =
+                `Pertanyaan ${currentQ} / ${total}`;
+
+            // Animasi pertanyaan
+            const qEl = document.getElementById('question-text');
+            qEl.style.opacity = '0';
+            qEl.style.transform = 'translateY(8px)';
+            setTimeout(() => {
+                qEl.textContent = q.question;
+                qEl.style.transition = 'all 0.32s ease';
+                qEl.style.opacity = '1';
+                qEl.style.transform = 'translateY(0)';
+            }, 80);
+
+            // Render opsi
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn slide-up';
+                btn.id = `opt-${i}`;
+                btn.style.animationDelay = (i * 0.07) + 's';
+                btn.innerHTML = `<span class="icon">${opt.icon}</span><span>${opt.text}</span>`;
+                btn.onclick = () => selectAnswer(q.key, opt.value, opt.text);
+                grid.appendChild(btn);
+            });
+        }
+
+        /* ────────────────────────────────────────────
+           PILIH JAWABAN
+        ──────────────────────────────────────────── */
+        function selectAnswer(key, value, label) {
+            userAnswers[key] = { value, label };
+            currentQ++;
+
+            if (currentQ < quizData.length) {
+                renderQuestion();
+            } else {
+                const category = resolveCategory({
+                    activity: userAnswers.activity?.value,
+                    vibe: userAnswers.vibe?.value
+                });
+                document.getElementById('progress-fill').style.width = '100%';
+                document.getElementById('progress-label').textContent =
+                    `Pertanyaan ${quizData.length} / ${quizData.length}`;
+
+                localStorage.setItem('selectedCategory', category);
+                localStorage.setItem('quizAnswers', JSON.stringify(userAnswers));
+
+                setTimeout(() => { window.location.href = 'outfit.html'; }, 350);
+            }
+        }
+
+        /* ────────────────────────────────────────────
+           INIT
+        ──────────────────────────────────────────── */
+        window.onload = renderQuestion;
+    </script>
+</body>
+
+</html>
